@@ -1,0 +1,1023 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>First Responder: Remaja Siaga</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0B1120;
+    --panel:#121A2E;
+    --panel2:#1B2745;
+    --panel3:#0E1526;
+    --red:#E63946;
+    --red-dim:#7a1f27;
+    --yellow:#FFB627;
+    --teal:#2DD4BF;
+    --teal-dim:#0f5b52;
+    --text:#F1F5F9;
+    --muted:#8CA0C4;
+    --border:#263252;
+    --font-display:'Rajdhani',sans-serif;
+    --font-body:'Inter',sans-serif;
+    --font-mono:'JetBrains Mono',monospace;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:radial-gradient(ellipse at top,#141d36 0%,#060911 70%);
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-family:var(--font-body);
+    color:var(--text);
+    padding:18px 10px;
+  }
+  .phone{
+    width:min(430px,100%);
+    height:min(830px,94vh);
+    background:linear-gradient(180deg,var(--panel) 0%,var(--panel3) 100%);
+    border-radius:34px;
+    border:7px solid #04060c;
+    box-shadow:0 30px 70px rgba(0,0,0,0.6), 0 0 0 1px rgba(255,255,255,0.03) inset;
+    overflow:hidden;
+    display:flex;
+    flex-direction:column;
+    position:relative;
+  }
+  .hud{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:12px 16px;
+    background:#080C17;
+    border-bottom:1px solid var(--border);
+    font-family:var(--font-mono);
+    font-size:10.5px;
+    letter-spacing:1.5px;
+    color:var(--teal);
+    flex-shrink:0;
+  }
+  .hud-left{display:flex; align-items:center; gap:8px;}
+  .live-dot{width:8px;height:8px;border-radius:50%;background:var(--red);box-shadow:0 0 8px var(--red); animation:pulse 1.2s infinite;}
+  @keyframes pulse{0%,100%{opacity:1;transform:scale(1);}50%{opacity:.4;transform:scale(0.8);}}
+  .hud-right{display:flex; align-items:center; gap:14px;}
+  .hud-btn{background:none;border:none;color:var(--muted);font-size:15px;cursor:pointer;padding:2px 4px;}
+  .hud-btn:active{color:var(--text);}
+  .hud-points{color:var(--yellow);font-weight:700;}
+
+  .screen{display:none;flex-direction:column;flex:1;padding:22px 20px 20px;overflow-y:auto;}
+  .screen.active{display:flex;}
+  .screen::-webkit-scrollbar{width:0;}
+
+  /* ---------- HOME ---------- */
+  #screen-home{justify-content:space-between; text-align:center;}
+  .siren-badge{
+    width:96px;height:96px;margin:8px auto 6px;
+    border-radius:50%;
+    background:radial-gradient(circle at 35% 30%, #ff5a63, var(--red) 65%);
+    display:flex;align-items:center;justify-content:center;
+    font-size:44px;
+    box-shadow:0 0 0 6px rgba(230,57,70,0.15), 0 10px 30px rgba(230,57,70,0.35);
+    animation:siren 2s infinite;
+  }
+  @keyframes siren{0%,100%{box-shadow:0 0 0 6px rgba(230,57,70,0.15),0 10px 30px rgba(230,57,70,0.35);}50%{box-shadow:0 0 0 12px rgba(45,212,191,0.12),0 10px 40px rgba(45,212,191,0.3);}}
+  .title-display{
+    font-family:var(--font-display);
+    font-weight:700;
+    font-size:30px;
+    letter-spacing:1px;
+    line-height:1.05;
+    margin:8px 0 2px;
+    text-transform:uppercase;
+  }
+  .title-sub{
+    font-family:var(--font-display);
+    font-weight:600;
+    font-size:16px;
+    color:var(--yellow);
+    letter-spacing:6px;
+    text-transform:uppercase;
+  }
+  .tagline{color:var(--muted); font-size:13px; margin:14px 0 0; line-height:1.5; padding:0 10px;}
+
+  .rank-card{
+    margin:22px 0;
+    background:linear-gradient(135deg,var(--panel2),var(--panel3));
+    border:1px solid var(--border);
+    border-radius:18px;
+    padding:16px 18px;
+    display:flex;
+    align-items:center;
+    gap:14px;
+    text-align:left;
+  }
+  .rank-icon{font-size:34px; flex-shrink:0;}
+  .rank-info{flex:1;}
+  .rank-name{font-family:var(--font-display); font-weight:700; font-size:16px;}
+  .rank-points{font-family:var(--font-mono); font-size:12px; color:var(--teal); margin-top:2px;}
+  .rank-bar-track{height:6px;background:#0a1120;border-radius:4px;margin-top:8px;overflow:hidden;}
+  .rank-bar-fill{height:100%;background:linear-gradient(90deg,var(--teal),var(--yellow));border-radius:4px;transition:width .5s;}
+
+  .btn{
+    font-family:var(--font-display);
+    font-weight:700;
+    font-size:16px;
+    letter-spacing:1px;
+    text-transform:uppercase;
+    border:none;
+    border-radius:14px;
+    padding:16px 20px;
+    cursor:pointer;
+    width:100%;
+    transition:transform .12s;
+  }
+  .btn:active{transform:scale(0.97);}
+  .btn-primary{background:linear-gradient(135deg,var(--red),#c62838); color:#fff; box-shadow:0 8px 20px rgba(230,57,70,0.35);}
+  .btn-secondary{background:var(--panel2); color:var(--text); border:1px solid var(--border);}
+  .btn-teal{background:linear-gradient(135deg,var(--teal),#159c8c); color:#04241f; box-shadow:0 8px 20px rgba(45,212,191,0.25);}
+  .link-btn{background:none;border:none;color:var(--muted);font-family:var(--font-body);font-size:13px;text-decoration:underline;cursor:pointer;margin-top:14px;}
+
+  /* ---------- MODE SELECT ---------- */
+  .section-title{font-family:var(--font-display);font-weight:700;font-size:20px;letter-spacing:.5px;margin-bottom:4px;}
+  .section-sub{color:var(--muted);font-size:12.5px;margin-bottom:18px;}
+  .mode-card{
+    background:var(--panel2);
+    border:1px solid var(--border);
+    border-radius:16px;
+    padding:16px;
+    margin-bottom:14px;
+    display:flex;
+    gap:14px;
+    align-items:center;
+    cursor:pointer;
+    transition:border-color .15s;
+  }
+  .mode-card:active{border-color:var(--teal);}
+  .mode-icon{
+    width:52px;height:52px;border-radius:14px;flex-shrink:0;
+    display:flex;align-items:center;justify-content:center;font-size:26px;
+  }
+  .mode-info{flex:1;}
+  .mode-name{font-family:var(--font-display);font-weight:700;font-size:15.5px;}
+  .mode-desc{color:var(--muted);font-size:11.5px;margin-top:3px;line-height:1.4;}
+  .mode-arrow{color:var(--muted);font-size:18px;}
+
+  /* ---------- TIME ATTACK ---------- */
+  .ta-progress{font-family:var(--font-mono);font-size:11px;color:var(--muted);letter-spacing:1px;margin-bottom:10px;}
+  .ring-wrap{display:flex;justify-content:center;margin:6px 0 18px;}
+  .ring-num{font-family:var(--font-mono);font-weight:700;font-size:26px;fill:var(--text);}
+  .case-card{
+    background:var(--panel2);
+    border:1px solid var(--border);
+    border-radius:18px;
+    padding:20px;
+    margin-bottom:18px;
+  }
+  .case-icon{font-size:40px;text-align:center;margin-bottom:10px;}
+  .case-title{font-family:var(--font-display);font-weight:700;font-size:17px;text-align:center;margin-bottom:8px;}
+  .case-text{font-size:13.5px;line-height:1.6;color:var(--text);text-align:center;}
+  .option-btn{
+    background:var(--panel3);
+    border:1.5px solid var(--border);
+    border-radius:14px;
+    padding:14px 16px;
+    margin-bottom:10px;
+    text-align:left;
+    font-family:var(--font-body);
+    font-size:13.5px;
+    line-height:1.4;
+    color:var(--text);
+    cursor:pointer;
+    display:flex;
+    gap:10px;
+    align-items:flex-start;
+  }
+  .option-btn:active{border-color:var(--yellow);}
+  .option-letter{
+    font-family:var(--font-display);font-weight:700;
+    width:26px;height:26px;border-radius:8px;background:var(--panel2);
+    display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:13px;
+  }
+
+  .feedback-overlay{
+    position:absolute; inset:0; background:rgba(6,9,17,0.92);
+    display:none; flex-direction:column; align-items:center; justify-content:center;
+    padding:30px; text-align:center; z-index:20;
+  }
+  .feedback-overlay.active{display:flex;}
+  .feedback-icon{font-size:56px; margin-bottom:14px;}
+  .feedback-title{font-family:var(--font-display);font-weight:700;font-size:22px;margin-bottom:10px;}
+  .feedback-title.correct{color:var(--teal);}
+  .feedback-title.wrong{color:var(--red);}
+  .feedback-text{font-size:13.5px;line-height:1.6;color:var(--muted);margin-bottom:8px;}
+  .feedback-points{font-family:var(--font-mono);color:var(--yellow);font-size:14px;margin-bottom:20px;}
+
+  /* ---------- P3K SORTING ---------- */
+  .p3k-top{display:flex;align-items:center;gap:12px;margin-bottom:14px;}
+  .p3k-box{
+    width:50px;height:50px;border-radius:12px;background:var(--panel2);
+    border:2px dashed var(--teal); display:flex;align-items:center;justify-content:center;
+    font-size:22px; flex-shrink:0;
+  }
+  .p3k-timerbar-track{flex:1;height:10px;background:#0a1120;border-radius:6px;overflow:hidden;}
+  .p3k-timerbar-fill{height:100%;background:linear-gradient(90deg,var(--teal),var(--yellow),var(--red));border-radius:6px;transition:width 1s linear;}
+  .p3k-score{font-family:var(--font-mono);font-size:12px;color:var(--yellow);white-space:nowrap;}
+  .p3k-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:6px;}
+  .p3k-item{
+    background:var(--panel2); border:1.5px solid var(--border); border-radius:14px;
+    padding:14px 6px; text-align:center; cursor:pointer; transition:transform .15s, opacity .3s;
+  }
+  .p3k-item .emoji{font-size:26px; display:block; margin-bottom:6px;}
+  .p3k-item .label{font-size:10.5px; color:var(--muted); line-height:1.3;}
+  .p3k-item.correct-picked{border-color:var(--teal); background:rgba(45,212,191,0.12); opacity:0.4; pointer-events:none;}
+  .p3k-item.wrong-shake{animation:shake .4s; border-color:var(--red);}
+  @keyframes shake{0%,100%{transform:translateX(0);}25%{transform:translateX(-6px);}75%{transform:translateX(6px);}}
+  .toast{
+    position:absolute; left:16px; right:16px; bottom:20px;
+    background:var(--panel2); border:1px solid var(--red); border-radius:14px;
+    padding:12px 14px; font-size:12px; line-height:1.5; color:var(--text);
+    display:none; z-index:15; box-shadow:0 10px 24px rgba(0,0,0,0.4);
+  }
+  .toast.active{display:block;}
+  .toast b{color:var(--red);}
+
+  /* ---------- DIAL 112 ---------- */
+  .dial-steps{display:flex;gap:8px;margin-bottom:14px;justify-content:center;}
+  .dial-step-dot{font-family:var(--font-mono);font-size:10px;padding:5px 10px;border-radius:20px;background:var(--panel2);color:var(--muted);}
+  .dial-step-dot.active{background:var(--teal); color:#04241f; font-weight:700;}
+  .dial-display{
+    font-family:var(--font-mono); font-size:34px; letter-spacing:10px;
+    text-align:center; margin:6px 0 20px; color:var(--yellow); min-height:44px;
+  }
+  .keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
+  .key{
+    background:var(--panel2); border:1px solid var(--border); border-radius:50%;
+    aspect-ratio:1; display:flex;align-items:center;justify-content:center;
+    font-family:var(--font-display); font-weight:700; font-size:20px; cursor:pointer;
+  }
+  .key:active{background:var(--teal); color:#04241f;}
+  .call-btn{
+    margin-top:16px; background:var(--teal); color:#04241f; border:none; border-radius:50px;
+    padding:14px; font-family:var(--font-display); font-weight:700; font-size:14px; letter-spacing:1px;
+    cursor:pointer; width:100%;
+  }
+  .report-reminder{background:var(--panel2);border:1px solid var(--border);border-radius:14px;padding:14px;font-size:12.5px;line-height:1.6;color:var(--muted);margin-bottom:16px;}
+  .report-slots{display:flex;flex-direction:column;gap:8px;margin-bottom:18px;}
+  .report-slot{
+    border:1.5px dashed var(--border); border-radius:12px; padding:12px; font-size:11.5px;
+    color:var(--muted); display:flex; gap:8px; align-items:center;
+  }
+  .report-slot .slotnum{font-family:var(--font-mono);color:var(--yellow);font-weight:700;}
+  .report-slot.filled{border-style:solid; border-color:var(--teal); color:var(--text); background:rgba(45,212,191,0.08);}
+  .report-chip{
+    background:var(--panel2); border:1.5px solid var(--border); border-radius:12px;
+    padding:12px 14px; margin-bottom:10px; font-size:12.5px; cursor:pointer; line-height:1.4;
+  }
+  .report-chip:active{border-color:var(--yellow);}
+  .report-chip.used{opacity:0.25; pointer-events:none;}
+
+  /* ---------- RESULT ---------- */
+  #screen-result{align-items:center; text-align:center; justify-content:center;}
+  .result-icon{font-size:60px;margin-bottom:10px;}
+  .result-title{font-family:var(--font-display);font-weight:700;font-size:22px;margin-bottom:6px;}
+  .result-points{font-family:var(--font-mono); color:var(--yellow); font-size:16px; margin-bottom:20px;}
+  .result-summary{background:var(--panel2);border:1px solid var(--border);border-radius:16px;padding:16px;width:100%;margin-bottom:20px;font-size:12.5px;color:var(--muted);text-align:left;line-height:1.8;}
+
+  /* ---------- BADGE MODAL ---------- */
+  .modal-overlay{position:absolute; inset:0; background:rgba(4,6,12,0.85); display:none; align-items:flex-end; z-index:30;}
+  .modal-overlay.active{display:flex;}
+  .modal-sheet{background:var(--panel); border-radius:22px 22px 0 0; padding:22px 20px 26px; width:100%; max-height:80%; overflow-y:auto; border-top:1px solid var(--border);}
+  .modal-title{font-family:var(--font-display);font-weight:700;font-size:19px;margin-bottom:14px;}
+  .badge-row{display:flex; gap:12px; align-items:center; padding:12px 0; border-bottom:1px solid var(--border);}
+  .badge-row:last-child{border-bottom:none;}
+  .badge-emoji{font-size:28px; width:40px; text-align:center; flex-shrink:0;}
+  .badge-emoji.locked{filter:grayscale(1); opacity:0.35;}
+  .badge-name{font-family:var(--font-display); font-weight:700; font-size:13.5px;}
+  .badge-req{font-size:10.5px; color:var(--muted); margin-top:2px;}
+  .badge-name.locked, .badge-req.locked{color:#4a5875;}
+
+  .fanfare-modal{position:absolute; inset:0; background:rgba(4,6,12,0.92); display:none; flex-direction:column; align-items:center; justify-content:center; z-index:40; text-align:center; padding:30px;}
+  .fanfare-modal.active{display:flex;}
+  .fanfare-emoji{font-size:70px; margin-bottom:14px; animation:pop .6s;}
+  @keyframes pop{0%{transform:scale(0);}60%{transform:scale(1.15);}100%{transform:scale(1);}}
+
+  .bottom-space{height:6px;}
+</style>
+</head>
+<body>
+
+<div class="phone" id="phone">
+  <div class="hud">
+    <div class="hud-left">
+      <span class="live-dot"></span>
+      <span id="hud-label">UNIT SIAGA</span>
+    </div>
+    <div class="hud-right">
+      <span class="hud-points">★ <span id="hud-points">0</span></span>
+      <button class="hud-btn" id="btn-mute" title="Suara">🔊</button>
+    </div>
+  </div>
+
+  <!-- HOME -->
+  <div class="screen active" id="screen-home">
+    <div>
+      <div class="siren-badge">🚑</div>
+      <div class="title-display">First Responder</div>
+      <div class="title-sub">Remaja Siaga</div>
+      <div class="tagline">Simulasi tanggap darurat untuk remaja. Ambil keputusan cepat, tepat, dan selamatkan temanmu sebelum waktu habis.</div>
+      <div class="rank-card">
+        <div class="rank-icon" id="home-rank-icon">🥉</div>
+        <div class="rank-info">
+          <div class="rank-name" id="home-rank-name">Peserta Baru</div>
+          <div class="rank-points"><span id="home-rank-points">0</span> Poin Reputasi Medis</div>
+          <div class="rank-bar-track"><div class="rank-bar-fill" id="home-rank-bar" style="width:0%"></div></div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <button class="btn btn-primary" id="btn-start">🚨 Mulai Tugas</button>
+      <button class="link-btn" id="btn-badges-home">Lihat Semua Badge</button>
+    </div>
+  </div>
+
+  <!-- MODE SELECT -->
+  <div class="screen" id="screen-modes">
+    <div class="section-title">Pilih Misi</div>
+    <div class="section-sub">Selesaikan sebanyak mungkin untuk naik pangkat.</div>
+
+    <div class="mode-card" id="mode-timeattack">
+      <div class="mode-icon" style="background:rgba(230,57,70,0.18); color:var(--red);">⏱️</div>
+      <div class="mode-info">
+        <div class="mode-name">Time-Attack Emergency</div>
+        <div class="mode-desc">4 kasus darurat mendadak. Ambil tindakan sebelum waktu habis.</div>
+      </div>
+      <div class="mode-arrow">›</div>
+    </div>
+
+    <div class="mode-card" id="mode-p3k">
+      <div class="mode-icon" style="background:rgba(45,212,191,0.18); color:var(--teal);">🧰</div>
+      <div class="mode-info">
+        <div class="mode-name">Kotak P3K Sorting</div>
+        <div class="mode-desc">Kenali barang yang benar-benar boleh ada di kotak P3K. 15 detik!</div>
+      </div>
+      <div class="mode-arrow">›</div>
+    </div>
+
+    <div class="mode-card" id="mode-dial">
+      <div class="mode-icon" style="background:rgba(255,182,39,0.18); color:var(--yellow);">📞</div>
+      <div class="mode-info">
+        <div class="mode-name">Dial 112</div>
+        <div class="mode-desc">Hubungi layanan darurat & susun laporan yang benar.</div>
+      </div>
+      <div class="mode-arrow">›</div>
+    </div>
+
+    <button class="btn btn-secondary" id="btn-back-home" style="margin-top:auto;">‹ Kembali</button>
+  </div>
+
+  <!-- TIME ATTACK -->
+  <div class="screen" id="screen-timeattack" style="position:relative;">
+    <div class="ta-progress" id="ta-progress">KASUS 1/4</div>
+    <div class="ring-wrap">
+      <svg width="110" height="110" viewBox="0 0 110 110">
+        <circle cx="55" cy="55" r="48" stroke="#1B2745" stroke-width="9" fill="none"/>
+        <circle id="ta-ring" cx="55" cy="55" r="48" stroke="#2DD4BF" stroke-width="9" fill="none"
+          stroke-linecap="round" transform="rotate(-90 55 55)" stroke-dasharray="301.6" stroke-dashoffset="0"/>
+        <text x="55" y="63" text-anchor="middle" class="ring-num" id="ta-timer-text">30</text>
+      </svg>
+    </div>
+    <div class="case-card">
+      <div class="case-icon" id="ta-icon">🩸</div>
+      <div class="case-title" id="ta-title">Mimisan saat Upacara</div>
+      <div class="case-text" id="ta-text">...</div>
+    </div>
+    <div id="ta-options"></div>
+
+    <div class="feedback-overlay" id="ta-feedback">
+      <div class="feedback-icon" id="ta-fb-icon">✅</div>
+      <div class="feedback-title correct" id="ta-fb-title">Tepat!</div>
+      <div class="feedback-text" id="ta-fb-text">...</div>
+      <div class="feedback-points" id="ta-fb-points">+80 poin</div>
+      <button class="btn btn-teal" id="ta-fb-next" style="width:auto;padding:12px 30px;">Lanjut ›</button>
+    </div>
+  </div>
+
+  <!-- P3K SORTING -->
+  <div class="screen" id="screen-p3k" style="position:relative;">
+    <div class="section-title">Kotak P3K Sorting</div>
+    <div class="section-sub">Ketuk barang yang boleh masuk kotak P3K sebelum waktu habis!</div>
+    <div class="p3k-top">
+      <div class="p3k-box">🧰</div>
+      <div class="p3k-timerbar-track"><div class="p3k-timerbar-fill" id="p3k-timerbar" style="width:100%"></div></div>
+      <div class="p3k-score" id="p3k-score">0 pts</div>
+    </div>
+    <div class="p3k-grid" id="p3k-grid"></div>
+    <div class="toast" id="p3k-toast"></div>
+  </div>
+
+  <!-- DIAL 112 -->
+  <div class="screen" id="screen-dial" style="position:relative;">
+    <div class="section-title">Dial 112</div>
+    <div class="dial-steps">
+      <div class="dial-step-dot" id="dial-dot-1">1. PANGGILAN</div>
+      <div class="dial-step-dot" id="dial-dot-2">2. LAPORAN</div>
+    </div>
+
+    <div id="dial-step1">
+      <div class="report-reminder">🚨 Ada kecelakaan lalu lintas di depan Posyandu Remaja. Seorang pengendara motor terjatuh, terluka di kepala, dan tidak sadarkan diri. Segera hubungi nomor darurat!</div>
+      <div class="dial-display" id="dial-display">___</div>
+      <div class="keypad" id="dial-keypad"></div>
+      <button class="call-btn" id="dial-call-btn">📞 Panggil</button>
+    </div>
+
+    <div id="dial-step2" style="display:none;">
+      <div class="report-reminder">Tersambung! Susun laporanmu dengan urutan yang benar: <b>Lokasi ➔ Kejadian ➔ Jumlah Korban</b>, agar ambulans segera datang.</div>
+      <div class="report-slots" id="report-slots"></div>
+      <div id="report-chips"></div>
+    </div>
+
+    <div class="toast" id="dial-toast"></div>
+  </div>
+
+  <!-- RESULT -->
+  <div class="screen" id="screen-result">
+    <div class="result-icon" id="result-icon">🏅</div>
+    <div class="result-title" id="result-title">Misi Selesai!</div>
+    <div class="result-points" id="result-points">+0 Poin Reputasi Medis</div>
+    <div class="result-summary" id="result-summary"></div>
+    <button class="btn btn-primary" id="btn-result-menu">Kembali ke Menu</button>
+  </div>
+
+  <!-- BADGE MODAL -->
+  <div class="modal-overlay" id="badge-modal">
+    <div class="modal-sheet">
+      <div class="modal-title">🏅 Badge Relawan Kesehatan</div>
+      <div id="badge-list"></div>
+      <button class="btn btn-secondary" id="btn-close-badges" style="margin-top:14px;">Tutup</button>
+    </div>
+  </div>
+
+  <!-- FANFARE -->
+  <div class="fanfare-modal" id="fanfare-modal">
+    <div class="fanfare-emoji" id="fanfare-emoji">🏅</div>
+    <div class="feedback-title correct">Badge Baru Terbuka!</div>
+    <div class="feedback-text" id="fanfare-text" style="margin:10px 0 22px;"></div>
+    <button class="btn btn-teal" id="fanfare-close" style="width:auto;padding:12px 30px;">Keren!</button>
+  </div>
+
+</div>
+
+<script>
+/* =========================================================
+   STATE
+========================================================= */
+const state = {
+  points: 0,
+  soundOn: true,
+  seenBadgeIndex: -1,
+  // time attack
+  taIndex: 0,
+  taTotal: 0,
+  taTimer: null,
+  taTimeLeft: 30,
+  taRoundPoints: 0,
+  taOrder: [],
+  // p3k
+  p3kTimer: null,
+  p3kTimeLeft: 15,
+  p3kCollected: 0,
+  p3kRoundPoints: 0,
+  p3kItems: [],
+  // dial
+  dialDigits: '',
+  dialOrder: [],
+  dialRoundPoints: 0,
+};
+
+const BADGES = [
+  {min:0,   name:'Peserta Baru',                    emoji:'🥉'},
+  {min:80,  name:'Novice Rescuer — Penyelamat Pemula', emoji:'🥈'},
+  {min:200, name:'Trained Responder — Responder Terlatih', emoji:'🥇'},
+  {min:350, name:'Skilled Rescuer — Penyelamat Terampil', emoji:'🎖️'},
+  {min:500, name:'Certified Teen Hero — Remaja Siaga Bersertifikat', emoji:'🏆'},
+];
+
+/* =========================================================
+   AUDIO (Web Audio API, synthesized — no external files)
+========================================================= */
+let audioCtx = null;
+function ensureAudio(){
+  if(!audioCtx){
+    try{ audioCtx = new (window.AudioContext || window.webkitAudioContext)(); }catch(e){ return; }
+  }
+  if(audioCtx.state === 'suspended') audioCtx.resume();
+}
+function tone(freq, start, dur, type, vol){
+  if(!state.soundOn || !audioCtx) return;
+  type = type || 'sine'; vol = vol===undefined ? 0.2 : vol;
+  const t0 = audioCtx.currentTime + start;
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.type = type;
+  osc.frequency.setValueAtTime(freq, t0);
+  gain.gain.setValueAtTime(0.0001, t0);
+  gain.gain.linearRampToValueAtTime(vol, t0 + 0.012);
+  gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  osc.connect(gain).connect(audioCtx.destination);
+  osc.start(t0);
+  osc.stop(t0 + dur + 0.03);
+}
+function sfxClick(){ tone(680,0,0.06,'square',0.12); }
+function sfxNav(){ tone(420,0,0.05,'sine',0.12); tone(620,0.05,0.08,'sine',0.12); }
+function sfxTick(){ tone(1300,0,0.045,'square',0.1); }
+function sfxCorrect(){ tone(523.25,0,0.12,'triangle',0.22); tone(659.25,0.1,0.12,'triangle',0.22); tone(783.99,0.2,0.2,'triangle',0.24); }
+function sfxWrong(){ tone(220,0,0.16,'sawtooth',0.18); tone(150,0.13,0.28,'sawtooth',0.18); }
+function sfxUrgent(){ tone(880,0,0.09,'square',0.16); }
+function sfxFanfare(){ [523.25,659.25,783.99,1046.5].forEach(function(f,i){ tone(f, i*0.14, 0.28, 'triangle', 0.22); }); }
+function sfxDial(d){
+  const map = {
+    '1':[697,1209],'2':[697,1336],'3':[697,1477],
+    '4':[770,1209],'5':[770,1336],'6':[770,1477],
+    '7':[852,1209],'8':[852,1336],'9':[852,1477],
+    '0':[941,1336]
+  };
+  const f = map[d] || [500,500];
+  tone(f[0],0,0.14,'sine',0.14); tone(f[1],0,0.14,'sine',0.14);
+}
+function sfxConnect(){ tone(600,0,0.1,'sine',0.15); tone(750,0.1,0.1,'sine',0.15); tone(900,0.2,0.15,'sine',0.18); }
+function sfxSiren(){ tone(700,0,0.18,'sine',0.1); tone(500,0.18,0.18,'sine',0.1); }
+
+/* =========================================================
+   NAVIGATION
+========================================================= */
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(function(s){ s.classList.remove('active'); });
+  document.getElementById('screen-' + id).classList.add('active');
+  const labels = {home:'UNIT SIAGA', modes:'PILIH MISI', timeattack:'MODE DARURAT', p3k:'SORTIR P3K', dial:'DIAL 112', result:'HASIL MISI'};
+  document.getElementById('hud-label').textContent = labels[id] || 'UNIT SIAGA';
+}
+
+function updateHud(){
+  document.getElementById('hud-points').textContent = state.points;
+}
+
+function currentBadge(){
+  let b = BADGES[0];
+  for(const bd of BADGES){ if(state.points >= bd.min) b = bd; }
+  return b;
+}
+function nextBadge(){
+  for(const bd of BADGES){ if(state.points < bd.min) return bd; }
+  return null;
+}
+function updateHome(){
+  const b = currentBadge();
+  document.getElementById('home-rank-icon').textContent = b.emoji;
+  document.getElementById('home-rank-name').textContent = b.name;
+  document.getElementById('home-rank-points').textContent = state.points;
+  const nb = nextBadge();
+  let pct = 100;
+  if(nb){
+    const prevMin = b.min;
+    pct = Math.min(100, Math.round(((state.points - prevMin) / (nb.min - prevMin)) * 100));
+  }
+  document.getElementById('home-rank-bar').style.width = pct + '%';
+}
+
+function addPoints(n){
+  state.points = Math.max(0, state.points + n);
+  updateHud();
+  updateHome();
+  checkBadgeUnlock();
+}
+
+function checkBadgeUnlock(){
+  let idx = -1;
+  BADGES.forEach(function(bd,i){ if(state.points >= bd.min) idx = i; });
+  if(idx > state.seenBadgeIndex && idx > 0){
+    state.seenBadgeIndex = idx;
+    showFanfare(BADGES[idx]);
+  } else if(idx > state.seenBadgeIndex){
+    state.seenBadgeIndex = idx;
+  }
+}
+function showFanfare(badge){
+  document.getElementById('fanfare-emoji').textContent = badge.emoji;
+  document.getElementById('fanfare-text').textContent = 'Kamu naik pangkat menjadi "' + badge.name + '"';
+  document.getElementById('fanfare-modal').classList.add('active');
+  sfxFanfare();
+}
+
+/* =========================================================
+   BADGE MODAL
+========================================================= */
+function renderBadgeList(){
+  const list = document.getElementById('badge-list');
+  list.innerHTML = BADGES.map(function(b){
+    const unlocked = state.points >= b.min;
+    return '<div class="badge-row">' +
+      '<div class="badge-emoji ' + (unlocked?'':'locked') + '">' + b.emoji + '</div>' +
+      '<div>' +
+        '<div class="badge-name ' + (unlocked?'':'locked') + '">' + b.name + '</div>' +
+        '<div class="badge-req ' + (unlocked?'':'locked') + '">Butuh ' + b.min + ' poin' + (unlocked?' — ✔ Terbuka':'') + '</div>' +
+      '</div>' +
+    '</div>';
+  }).join('');
+}
+
+/* =========================================================
+   TIME ATTACK DATA
+========================================================= */
+const TIME_ATTACK = [
+  {
+    icon:'🩸', title:'Mimisan saat Upacara',
+    text:'Salah satu temanmu tiba-tiba mimisan saat upacara bendera. Darah menetes dari hidungnya dan ia mulai panik.',
+    options:[
+      {label:'Suruh dongakkan kepala ke atas', correct:false, feedback:'Darah justru bisa masuk ke tenggorokan dan memicu batuk atau muntah. Mendongakkan kepala saat mimisan itu MITOS berbahaya!'},
+      {label:'Suruh tunduk sedikit, lalu pencet cuping hidung selama 5–10 menit', correct:true, feedback:'Tepat! Posisi menunduk mencegah darah masuk ke tenggorokan, dan memencet cuping hidung membantu menghentikan perdarahan.'}
+    ]
+  },
+  {
+    icon:'🍖', title:'Tersedak Bakso di Kantin',
+    text:'Temanmu makan bakso terburu-buru. Tiba-tiba ia memegangi leher, tidak bisa bicara atau batuk, dan wajahnya memerah.',
+    options:[
+      {label:'Beri minum air putih sebanyak-banyaknya', correct:false, feedback:'Memberi minum saat tersedak justru bisa membuat jalan napas makin tersumbat. Jangan berikan makan atau minum!'},
+      {label:'Lakukan Heimlich Maneuver — rangkul dari belakang, tekan perut ke atas', correct:true, feedback:'Benar! Heimlich Maneuver mendorong keluar benda yang menyumbat jalan napas dengan tekanan mendadak di ulu hati.'}
+    ]
+  },
+  {
+    icon:'😵', title:'Pingsan saat Senam Pagi',
+    text:'Saat senam pagi di lapangan, seorang teman tiba-tiba lemas dan jatuh pingsan karena kepanasan dan belum sarapan.',
+    options:[
+      {label:'Segera dudukkan dan sandarkan ke tembok', correct:false, feedback:'Posisi duduk justru bisa mengurangi aliran darah ke otak. Baringkan dan tinggikan kaki agar darah kembali ke otak.'},
+      {label:'Baringkan di tempat teduh, tinggikan kedua kaki, dan longgarkan pakaian', correct:true, feedback:'Tepat! Posisi ini membantu aliran darah kembali ke otak, dan pakaian yang longgar membuat napas lebih lega.'}
+    ]
+  },
+  {
+    icon:'🔥', title:'Luka Bakar Ringan di Lab',
+    text:'Saat praktikum, tangan temanmu tersenggol alat pemanas. Kulitnya memerah dan terasa perih seperti terbakar.',
+    options:[
+      {label:'Oleskan odol atau mentega ke area yang terbakar', correct:false, feedback:'Odol dan mentega justru menahan panas di kulit dan meningkatkan risiko infeksi. Ini MITOS yang berbahaya!'},
+      {label:'Alirkan air mengalir suhu ruang selama 15–20 menit', correct:true, feedback:'Benar! Air mengalir membantu menyerap panas dari kulit dan mengurangi kerusakan jaringan lebih lanjut.'}
+    ]
+  }
+];
+
+function startTimeAttack(){
+  state.taIndex = 0;
+  state.taTotal = TIME_ATTACK.length;
+  state.taRoundPoints = 0;
+  showScreen('timeattack');
+  loadScenario();
+}
+
+function loadScenario(){
+  clearInterval(state.taTimer);
+  document.getElementById('ta-feedback').classList.remove('active');
+  const sc = TIME_ATTACK[state.taIndex];
+  document.getElementById('ta-progress').textContent = 'KASUS ' + (state.taIndex+1) + '/' + state.taTotal;
+  document.getElementById('ta-icon').textContent = sc.icon;
+  document.getElementById('ta-title').textContent = sc.title;
+  document.getElementById('ta-text').textContent = sc.text;
+
+  const optWrap = document.getElementById('ta-options');
+  const letters = ['A','B'];
+  optWrap.innerHTML = sc.options.map(function(o,i){
+    return '<button class="option-btn" data-idx="'+i+'"><span class="option-letter">'+letters[i]+'</span><span>'+o.label+'</span></button>';
+  }).join('');
+  Array.prototype.forEach.call(optWrap.querySelectorAll('.option-btn'), function(btn){
+    btn.addEventListener('click', function(){
+      sfxClick();
+      handleTaAnswer(parseInt(btn.getAttribute('data-idx'),10));
+    });
+  });
+
+  state.taTimeLeft = 30;
+  updateRing(30,30);
+  state.taTimer = setInterval(function(){
+    state.taTimeLeft--;
+    updateRing(state.taTimeLeft,30);
+    if(state.taTimeLeft <= 5 && state.taTimeLeft > 0) sfxUrgent();
+    if(state.taTimeLeft <= 0){
+      clearInterval(state.taTimer);
+      handleTaAnswer(-1);
+    }
+  },1000);
+}
+
+function updateRing(t,total){
+  const circumference = 301.6;
+  const pct = Math.max(0, t/total);
+  const ring = document.getElementById('ta-ring');
+  ring.setAttribute('stroke-dashoffset', String(circumference * (1-pct)));
+  ring.setAttribute('stroke', t <= 5 ? '#E63946' : (t<=15 ? '#FFB627' : '#2DD4BF'));
+  document.getElementById('ta-timer-text').textContent = Math.max(0,t);
+}
+
+function handleTaAnswer(idx){
+  clearInterval(state.taTimer);
+  const sc = TIME_ATTACK[state.taIndex];
+  const opt = idx>=0 ? sc.options[idx] : null;
+  const correct = !!(opt && opt.correct);
+  const fb = document.getElementById('ta-feedback');
+  const fbIcon = document.getElementById('ta-fb-icon');
+  const fbTitle = document.getElementById('ta-fb-title');
+  const fbText = document.getElementById('ta-fb-text');
+  const fbPoints = document.getElementById('ta-fb-points');
+
+  let pts = 0;
+  if(correct){
+    pts = 50 + Math.round(state.taTimeLeft); // bonus for speed, max ~80
+    fbIcon.textContent = '✅';
+    fbTitle.textContent = 'Tindakan Tepat!';
+    fbTitle.className = 'feedback-title correct';
+    fbText.textContent = opt.feedback;
+    sfxCorrect();
+  } else {
+    pts = -10;
+    fbIcon.textContent = idx===-1 ? '⏰' : '❌';
+    fbTitle.textContent = idx===-1 ? 'Waktu Habis!' : 'Kurang Tepat';
+    fbTitle.className = 'feedback-title wrong';
+    fbText.textContent = idx===-1 ? 'Korban keburu memburuk karena kamu ragu terlalu lama. Ingat: kecepatan itu penting!' : opt.feedback;
+    sfxWrong();
+  }
+  fbPoints.textContent = (pts>=0?'+':'') + pts + ' poin';
+  state.taRoundPoints += pts;
+  addPoints(pts);
+  fb.classList.add('active');
+}
+
+document.getElementById('ta-fb-next').addEventListener('click', function(){
+  sfxClick();
+  state.taIndex++;
+  if(state.taIndex >= state.taTotal){
+    finishTimeAttack();
+  } else {
+    loadScenario();
+  }
+});
+
+function finishTimeAttack(){
+  showScreen('result');
+  document.getElementById('result-icon').textContent = state.taRoundPoints >= 200 ? '🏆' : (state.taRoundPoints>=0?'🚑':'😥');
+  document.getElementById('result-title').textContent = 'Time-Attack Selesai!';
+  document.getElementById('result-points').textContent = (state.taRoundPoints>=0?'+':'') + state.taRoundPoints + ' Poin Reputasi Medis';
+  document.getElementById('result-summary').innerHTML = 'Kamu menyelesaikan ' + state.taTotal + ' kasus darurat. Setiap keputusan cepat & tepat menyelamatkan lebih banyak nyawa. Terus latih kesigapanmu!';
+}
+
+/* =========================================================
+   P3K SORTING
+========================================================= */
+const P3K_ITEMS = [
+  {emoji:'🧴', label:'Betadine / Antiseptik', correct:true},
+  {emoji:'🩹', label:'Kasa Steril & Plester', correct:true},
+  {emoji:'🧻', label:'Perban Elastis', correct:true},
+  {emoji:'✂️', label:'Gunting Kecil', correct:true},
+  {emoji:'🧤', label:'Sarung Tangan', correct:true},
+  {emoji:'💊', label:'Obat Pereda Nyeri', correct:true},
+  {emoji:'🌶️', label:'Saos Sambal', correct:false, why:'Saos bukan alat kesehatan dan tidak boleh dioleskan ke luka!'},
+  {emoji:'🥄', label:'Sendok Makan', correct:false, why:'Sendok makan biasa bukan alat P3K.'},
+  {emoji:'🪥', label:'Odol / Pasta Gigi', correct:false, why:'Pasta gigi tidak boleh dipakai untuk luka bakar — bisa menahan panas & memicu infeksi.'},
+  {emoji:'🔥', label:'Korek Api', correct:false, why:'Ini benda berbahaya, bukan alat kesehatan!'},
+  {emoji:'🍬', label:'Permen', correct:false, why:'Permen bukan obat, meski rasanya manis.'},
+  {emoji:'📺', label:'Remote TV', correct:false, why:'Ini alat elektronik, sama sekali bukan alat kesehatan.'}
+];
+
+function startP3k(){
+  showScreen('p3k');
+  state.p3kTimeLeft = 15;
+  state.p3kCollected = 0;
+  state.p3kRoundPoints = 0;
+  document.getElementById('p3k-score').textContent = '0 pts';
+  document.getElementById('p3k-timerbar').style.width = '100%';
+  document.getElementById('p3k-toast').classList.remove('active');
+
+  // shuffle
+  state.p3kItems = P3K_ITEMS.slice().sort(function(){ return Math.random()-0.5; });
+
+  const grid = document.getElementById('p3k-grid');
+  grid.innerHTML = state.p3kItems.map(function(item,i){
+    return '<div class="p3k-item" data-idx="'+i+'"><span class="emoji">'+item.emoji+'</span><span class="label">'+item.label+'</span></div>';
+  }).join('');
+
+  Array.prototype.forEach.call(grid.querySelectorAll('.p3k-item'), function(card){
+    card.addEventListener('click', function(){ handleP3kTap(card); });
+  });
+
+  clearInterval(state.p3kTimer);
+  state.p3kTimer = setInterval(function(){
+    state.p3kTimeLeft--;
+    document.getElementById('p3k-timerbar').style.width = Math.max(0,(state.p3kTimeLeft/15)*100) + '%';
+    if(state.p3kTimeLeft<=4 && state.p3kTimeLeft>0) sfxUrgent();
+    if(state.p3kTimeLeft<=0){
+      clearInterval(state.p3kTimer);
+      finishP3k();
+    }
+  },1000);
+}
+
+function handleP3kTap(card){
+  if(card.classList.contains('correct-picked')) return;
+  const idx = parseInt(card.getAttribute('data-idx'),10);
+  const item = state.p3kItems[idx];
+  sfxClick();
+  if(item.correct){
+    card.classList.add('correct-picked');
+    state.p3kCollected++;
+    const pts = 20;
+    state.p3kRoundPoints += pts;
+    addPoints(pts);
+    document.getElementById('p3k-score').textContent = state.p3kRoundPoints + ' pts';
+    sfxCorrect();
+  } else {
+    card.classList.add('wrong-shake');
+    setTimeout(function(){ card.classList.remove('wrong-shake'); },400);
+    const pts = -10;
+    state.p3kRoundPoints += pts;
+    addPoints(pts);
+    document.getElementById('p3k-score').textContent = state.p3kRoundPoints + ' pts';
+    sfxWrong();
+    const toast = document.getElementById('p3k-toast');
+    toast.innerHTML = '<b>Bukan alat P3K!</b> ' + item.why;
+    toast.classList.add('active');
+    clearTimeout(state._p3kToastTimeout);
+    state._p3kToastTimeout = setTimeout(function(){ toast.classList.remove('active'); },2200);
+  }
+}
+
+function finishP3k(){
+  showScreen('result');
+  const totalCorrect = P3K_ITEMS.filter(function(i){return i.correct;}).length;
+  document.getElementById('result-icon').textContent = state.p3kCollected>=totalCorrect ? '🏆' : '🧰';
+  document.getElementById('result-title').textContent = 'Sortir P3K Selesai!';
+  document.getElementById('result-points').textContent = (state.p3kRoundPoints>=0?'+':'') + state.p3kRoundPoints + ' Poin Reputasi Medis';
+  document.getElementById('result-summary').innerHTML = 'Kamu berhasil mengumpulkan ' + state.p3kCollected + ' dari ' + totalCorrect + ' barang P3K yang benar. Ingat: hanya alat & obat sesuai fungsinya yang boleh masuk kotak P3K.';
+}
+
+/* =========================================================
+   DIAL 112
+========================================================= */
+const REPORT_PARTS = [
+  {key:'lokasi',  label:'📍 Lokasi', text:'Jl. Melati, depan Posyandu Remaja RW 03'},
+  {key:'kejadian',label:'🚧 Kejadian', text:'Kecelakaan motor tunggal, korban tidak sadarkan diri'},
+  {key:'korban',  label:'🧑 Jumlah Korban', text:'1 orang, laki-laki remaja'}
+];
+
+function startDial(){
+  showScreen('dial');
+  state.dialDigits = '';
+  state.dialOrder = [];
+  state.dialRoundPoints = 0;
+  document.getElementById('dial-display').textContent = '___';
+  document.getElementById('dial-step1').style.display = '';
+  document.getElementById('dial-step2').style.display = 'none';
+  document.getElementById('dial-dot-1').classList.add('active');
+  document.getElementById('dial-dot-2').classList.remove('active');
+  document.getElementById('dial-toast').classList.remove('active');
+
+  const keys = ['1','2','3','4','5','6','7','8','9','','0',''];
+  const kp = document.getElementById('dial-keypad');
+  kp.innerHTML = keys.map(function(k){
+    return k ? '<div class="key" data-k="'+k+'">'+k+'</div>' : '<div></div>';
+  }).join('');
+  Array.prototype.forEach.call(kp.querySelectorAll('.key'), function(k){
+    k.addEventListener('click', function(){
+      const d = k.getAttribute('data-k');
+      sfxDial(d);
+      if(state.dialDigits.length < 3){
+        state.dialDigits += d;
+        renderDialDisplay();
+      }
+    });
+  });
+}
+
+function renderDialDisplay(){
+  const s = state.dialDigits.padEnd(3,'_').split('').join(' ');
+  document.getElementById('dial-display').textContent = s;
+}
+
+document.getElementById('dial-call-btn').addEventListener('click', function(){
+  sfxClick();
+  if(state.dialDigits.length < 3){
+    showDialToast('Masukkan 3 digit nomor darurat dulu ya.');
+    return;
+  }
+  if(state.dialDigits === '112'){
+    sfxConnect();
+    state.dialRoundPoints += 30;
+    addPoints(30);
+    setTimeout(function(){
+      document.getElementById('dial-step1').style.display = 'none';
+      document.getElementById('dial-step2').style.display = '';
+      document.getElementById('dial-dot-1').classList.remove('active');
+      document.getElementById('dial-dot-2').classList.add('active');
+      renderReportStep();
+    }, 500);
+  } else {
+    sfxWrong();
+    showDialToast('Nomor salah! Nomor darurat Indonesia adalah 112. Coba lagi.');
+    state.dialDigits = '';
+    renderDialDisplay();
+  }
+});
+
+function showDialToast(msg){
+  const toast = document.getElementById('dial-toast');
+  toast.textContent = msg;
+  toast.classList.add('active');
+  clearTimeout(state._dialToastTimeout);
+  state._dialToastTimeout = setTimeout(function(){ toast.classList.remove('active'); },2400);
+}
+
+function renderReportStep(){
+  const slotsWrap = document.getElementById('report-slots');
+  slotsWrap.innerHTML = REPORT_PARTS.map(function(p,i){
+    return '<div class="report-slot" id="slot-'+p.key+'"><span class="slotnum">'+(i+1)+'</span><span>'+p.label+': belum diisi</span></div>';
+  }).join('');
+
+  const shuffled = REPORT_PARTS.slice().sort(function(){ return Math.random()-0.5; });
+  const chipsWrap = document.getElementById('report-chips');
+  chipsWrap.innerHTML = shuffled.map(function(p){
+    return '<div class="report-chip" data-key="'+p.key+'">'+p.label+': '+p.text+'</div>';
+  }).join('');
+  Array.prototype.forEach.call(chipsWrap.querySelectorAll('.report-chip'), function(chip){
+    chip.addEventListener('click', function(){ handleReportTap(chip); });
+  });
+}
+
+function handleReportTap(chip){
+  const key = chip.getAttribute('data-key');
+  const expected = REPORT_PARTS[state.dialOrder.length];
+  sfxClick();
+  if(key === expected.key){
+    chip.classList.add('used');
+    state.dialOrder.push(key);
+    const slot = document.getElementById('slot-'+key);
+    slot.classList.add('filled');
+    slot.innerHTML = '<span class="slotnum">✔</span><span>' + expected.label + ': ' + expected.text + '</span>';
+    sfxCorrect();
+    if(state.dialOrder.length === REPORT_PARTS.length){
+      state.dialRoundPoints += 50;
+      addPoints(50);
+      setTimeout(finishDial, 700);
+    }
+  } else {
+    sfxWrong();
+    state.dialRoundPoints -= 5;
+    addPoints(-5);
+    showDialToast('Urutan belum tepat. Ingat: Lokasi ➔ Kejadian ➔ Jumlah Korban.');
+  }
+}
+
+function finishDial(){
+  showScreen('result');
+  document.getElementById('result-icon').textContent = '🚑';
+  document.getElementById('result-title').textContent = 'Laporan Terkirim!';
+  document.getElementById('result-points').textContent = (state.dialRoundPoints>=0?'+':'') + state.dialRoundPoints + ' Poin Reputasi Medis';
+  document.getElementById('result-summary').innerHTML = 'Ambulans sudah menuju lokasi. Ingat urutan laporan darurat: <b>Lokasi ➔ Kejadian ➔ Jumlah Korban</b>, agar bantuan datang lebih cepat dan tepat.';
+}
+
+/* =========================================================
+   NAV EVENTS
+========================================================= */
+document.getElementById('btn-start').addEventListener('click', function(){
+  ensureAudio(); sfxNav();
+  showScreen('modes');
+});
+document.getElementById('btn-back-home').addEventListener('click', function(){
+  sfxNav(); showScreen('home'); updateHome();
+});
+document.getElementById('mode-timeattack').addEventListener('click', function(){ ensureAudio(); sfxNav(); startTimeAttack(); });
+document.getElementById('mode-p3k').addEventListener('click', function(){ ensureAudio(); sfxNav(); startP3k(); });
+document.getElementById('mode-dial').addEventListener('click', function(){ ensureAudio(); sfxNav(); startDial(); });
+document.getElementById('btn-result-menu').addEventListener('click', function(){
+  sfxNav();
+  clearInterval(state.taTimer); clearInterval(state.p3kTimer);
+  showScreen('modes');
+});
+document.getElementById('btn-badges-home').addEventListener('click', function(){
+  sfxNav(); renderBadgeList(); document.getElementById('badge-modal').classList.add('active');
+});
+document.getElementById('btn-close-badges').addEventListener('click', function(){
+  sfxClick(); document.getElementById('badge-modal').classList.remove('active');
+});
+document.getElementById('fanfare-close').addEventListener('click', function(){
+  sfxClick(); document.getElementById('fanfare-modal').classList.remove('active');
+});
+document.getElementById('btn-mute').addEventListener('click', function(){
+  state.soundOn = !state.soundOn;
+  document.getElementById('btn-mute').textContent = state.soundOn ? '🔊' : '🔇';
+  if(state.soundOn){ ensureAudio(); sfxClick(); }
+});
+
+/* init */
+updateHud();
+updateHome();
+</script>
+</body>
+</html>
